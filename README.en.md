@@ -26,7 +26,9 @@ There are also tournaments for whole skin lines: K/DA, Pentakill, True Damage, H
 
 You can share your result as a link. It opens your tier list for anyone, no room needed.
 
-Achievements don't disappear with the tournament: they build up in a collection. There are 28 tournament badges (the same ones as on the results screen: for what your top looks like, your bet and the winner's path) and 21 rare ones, for things like the same pair three tournaments in a row, every mini-tournament, the thorough mode, a shared tournament, a perfect first date, five skin lines or three thousand duels across all modes. And five legendary ones where everything has to line up at once: "Destined" (your main pair is the Star Matchmaker's first pick and the mutual score with them is 90%+), "Happily Ever After" (a perfect first date and a 90%+ mutual score with the same character), "One Heart for Two" (agree with your partner on the first try in 90% of duels in a shared tournament), "Kindred Spirits" (in a room you both end up with the same pair and your tastes match by 80% or more) and "Legend of Runeterra" (collect every tournament and rare badge).
+Achievements don't disappear with the tournament: they build up in a collection. There are 28 tournament badges (the same ones as on the results screen: for what your top looks like, your bet and the winner's path) and 21 rare ones, for things like the same pair three tournaments in a row, every mini-tournament, the thorough mode, a shared tournament, a perfect first date, five skin lines or three thousand duels across all modes. And five legendary ones where everything has to line up at once: "Destined" (your main pair is the Star Matchmaker's first pick and the mutual score with them is 90%+), "Happily Ever After" (a perfect first date and a 90%+ mutual score with the same character), "One Heart for Two" (agree with your partner on the first try in 90% of duels in a shared tournament), "Kindred Spirits" (in a room you both end up with the same pair and your tastes match by 80% or more) and "Legend of Runeterra" (collect every tournament and rare badge). Eight more badges come from the mini-games.
+
+There are three mini-games, and they all work offline. In "2048" the tiles are champions: two equal ones merge into the next champion on the ladder. The ladder comes from your top (from 11th place up to your pair) or from a region. "Find the Champion" is a memory game: find the matching portraits in as few moves as you can. "Guess the Champion" works like LoLdle: by attributes (gender, region, class, archetype, form, release year with an earlier/later arrow) or by emoji that open one by one with every wrong guess. There's a new puzzle every day, the same for everyone, plus free play.
 
 The duel of the day is one pair a day, the same for every player. You vote and see how many people picked the same. A new pair appears at midnight Moscow time.
 
@@ -145,6 +147,7 @@ Everywhere:
 - [x] One game on phone and computer: devices link with a code, and progress, results, the collection and the room are shared
 - [x] When a new version of the site is out, a notice with a Reload button appears; progress is kept
 - [x] Duel of the day: one pair a day for everyone, a vote count across all players, and a streak of matches for couples
+- [x] Offline mini-games: "2048" by your top or by region, "Find the Champion", "Guess the Champion" by attributes and by emoji with a daily puzzle; 8 badges of their own
 
 ### Planned
 

@@ -139,6 +139,12 @@
     </div>
   </section>
 
+  <section class="gm-sec" aria-labelledby="gamesH">
+    <h2 id="gamesH">Мини-игры</h2>
+    <p class="sec-sub">Можно играть и без интернета. Рекорды сохраняются, а за мини-игры есть свои ачивки.</p>
+    <div class="mini-grid gm-grid" id="gameGrid"></div>
+  </section>
+
   <section class="coll-cta" id="collCta" aria-labelledby="collH">
     <div class="coll-hex" id="collHex" aria-hidden="true"></div>
     <div class="coll-txt">
@@ -518,7 +524,24 @@
       <p class="sec-sub">За особые случаи: верность одной паре, турниры вдвоём, дуэль дня и Звёздную сваху.</p>
       <div class="cl-grid" id="clRare"></div>
     </div>
+    <div class="sec">
+      <h2>Мини-игры</h2>
+      <p class="sec-sub">За «2048», «Найди чемпиона» и «Угадай чемпиона».</p>
+      <div class="cl-grid" id="clGames"></div>
+    </div>
   </div>
+</section>
+
+<!-- МИНИ-ИГРА -->
+<section id="scr-game" class="screen" hidden>
+  <div class="gm-head">
+    <div>
+      <p class="eyebrow">Мини-игры</p>
+      <h1 id="gmTitle"></h1>
+    </div>
+    <button class="btn ghost" type="button" id="gmBack">Назад</button>
+  </div>
+  <div class="gm-body" id="gmBody"></div>
 </section>
 
 <!-- ЗВЁЗДНАЯ СВАХА -->
@@ -628,7 +651,7 @@
       <div class="share-grid">
         <canvas id="pairPreview" width="1080" height="1350" aria-label="Превью общего сертификата"></canvas>
         <div style="display:grid;gap:14px;align-content:start">
-          <p class="sec-sub">Обе пары, совпадение вкусов и ваши общие любимцы в роли свидетелей. Печать — того края, откуда обе пары, а если они из разных краёв, то общая печать Рунтерры.</p>
+          <p class="sec-sub">Обе пары, совпадение вкусов и ваши общие любимцы в роли свидетелей. Печать — того региона, откуда обе пары, а если они из разных регионов, то общая печать Рунтерры.</p>
           <div class="res-actions"><button class="btn primary" type="button" id="pairCertBtn">Скачать сертификат на двоих</button></div>
         </div>
       </div>
@@ -696,6 +719,11 @@
 <script src="js/lines-data.js"></script>
 <script src="js/lines.js"></script>
 <script src="js/lines-eggs.js"></script>
+<script src="js/games-data.js"></script>
+<script src="js/games.js"></script>
+<script src="js/g2048.js"></script>
+<script src="js/gmemo.js"></script>
+<script src="js/gdle.js"></script>
 <script src="js/link.js"></script>
 <script src="js/app.js"></script>
 </body>

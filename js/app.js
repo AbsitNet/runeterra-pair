@@ -334,6 +334,7 @@ function refreshStart(){
   svRenderCta();
   renderDaily($('#dailyBox'), false);
   collRenderCta();
+  renderGames();
   lnRenderCta();
 }
 function startFlow(){
@@ -660,7 +661,7 @@ function renderResult(m){
       ${pf.archWorst ? `<p class="muted">${V ? 'Совсем не то' : 'Совсем не твоё'}: ${esc(ARCH[pf.archWorst][0].toLowerCase())}.</p>` : ''}</div>
     <div class="facts">
       <div class="fact"><small>Самые яркие примеры в ${V ? 'топе' : 'твоём топе'}</small><b>${pf.archTop.length ? esc(listNames(pf.archTop)) : '—'}</b>${pf.archTop.length ? `<div class="faces">${pf.archTop.map(id => face(id)).join('')}</div>` : ''}</div>
-      <div class="fact"><small>Любимый край</small><b>${esc(REGIONS[pf.region][0])}: ${pf.regionTop.length} в топ-15</b><div class="faces">${pf.regionTop.map(id => face(id)).join('')}</div></div>
+      <div class="fact"><small>Любимый регион</small><b>${esc(REGIONS[pf.region][0])}: ${pf.regionTop.length} в топ-15</b><div class="faces">${pf.regionTop.map(id => face(id)).join('')}</div></div>
       <div class="fact"><small>Любимый класс</small><b>${V ? esc(CLASSES[pf.cls][0]) : 'Ты выбираешь ' + esc(CLASSES[pf.cls][1])}</b><div class="faces">${pf.clsTop.map(id => face(id)).join('')}</div></div>
     </div>`;
 
@@ -807,8 +808,8 @@ function renderHeartMap(m){
   $('#mapHead').textContent = best ? `Сердце тянется ${lead.map(k => REGION_TO[k]).join(' и ')}` : 'Сердце странствует';
   const parts = [];
   if (best) parts.push(lead.length > 1 ? `Оттуда по ${best} из ${top.length} ${V ? 'в топе' : 'в твоём топе'}.` : `${best} из ${top.length} ${V ? 'в топе' : 'в твоём топе'} — оттуда.`);
-  parts.push(`Всего краёв: ${places.length}.`);
-  if (cnt.rt) parts.push(cnt.rt === 1 ? 'Ещё один — странник без родного края.' : `Ещё ${cnt.rt} — странники без родного края.`);
+  parts.push(`Всего регионов: ${places.length}.`);
+  if (cnt.rt) parts.push(cnt.rt === 1 ? 'Ещё один — странник без родного региона.' : `Ещё ${cnt.rt} — странники без родного региона.`);
   $('#mapText').textContent = parts.join(' ');
   clearTimeout(mapT);
   mapT = setTimeout(async () => {
@@ -2135,6 +2136,7 @@ function bind(){
   });
   const openColl = () => { ui.collFrom = ui.screen; renderCollection(); };
   $('#collOpen').addEventListener('click', openColl);
+  $('#gmBack').addEventListener('click', gmLeave);
   $('#collFromRes').addEventListener('click', openColl);
   $('#clBack').addEventListener('click', () => { if (ui.collFrom === 'scr-result' && S.cfg){ go(); return; } show('scr-start'); refreshStart(); });
   const chipEl = $('#partnerChip');

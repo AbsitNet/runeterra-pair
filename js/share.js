@@ -102,7 +102,7 @@ const Share = (() => {
     return cv;
   }
 
-  /* печати краёв: цвет чернил и регистраторы (второй — на случай, если победил сам первый) */
+  /* печати регионов: цвет чернил и регистраторы (второй — на случай, если победил сам первый) */
   const SEAL = {
     ion:{ink:'#EE6F95', reg:['Karma','Shen']},        nox:{ink:'#E8474F', reg:['Swain','Darius']},
     dem:{ink:'#86B3EC', reg:['JarvanIV','Garen']},    frl:{ink:'#82D6F4', reg:['Ashe','Sejuani']},
@@ -136,7 +136,7 @@ const Share = (() => {
     cx.strokeStyle = cx.fillStyle = seal.ink;
     const ring = (r, w) => { cx.lineWidth = w; cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI * 2); cx.stroke(); };
     ring(R - 2.5, 5); ring(R - 10, 1.6); ring(R - 37, 1.6); ring(R - 42, 1);
-    /* «Заверено официальным представительством …» — шрифт подбирается под длину названия края */
+    /* «Заверено официальным представительством …» — шрифт подбирается под длину названия региона */
     const text = `ЗАВЕРЕНО ОФИЦИАЛЬНЫМ ПРЕДСТАВИТЕЛЬСТВОМ ${REGIONS[region][1].toUpperCase()}`, rText = R - 23.5;
     let size = 16;
     for (; size > 9; size -= .5){
@@ -146,7 +146,7 @@ const Share = (() => {
     }
     arcText(cx, text, rText, size, size * .14);
     cx.save(); cx.rotate(Math.PI); cx.font = `${size + 2}px ${FU}`; cx.fillText('★', 0, -rText); cx.restore();
-    /* герб края в центре, в цвет чернил */
+    /* герб региона в центре, в цвет чернил */
     const em = await loadEmblem(region);
     if (em){
       const s = 2 * (R - 42) - 22, [t, tx] = sub(s, k);
@@ -215,7 +215,7 @@ const Share = (() => {
     const wit = [m.order[1], m.order[2]].filter(Boolean).map(id => BY[id].name).join(' и ');
     cx.fillStyle = C.muted; cx.font = `22px ${FU}`;
     cx.fillText(`Свидетели: ${wit}`, W / 2, 1142);
-    /* печать и регистратор — того края, откуда родом победитель */
+    /* печать и регистратор — того региона, откуда родом победитель */
     const region = (PROFILE[m.champ] || ['rt'])[0], seal = SEAL[region] || SEAL.rt;
     const stamp = await drawSeal(region, m.champ, k);
     cx.save(); cx.translate(W - 190, H - 188); cx.rotate(-.17);
@@ -233,7 +233,7 @@ const Share = (() => {
   }
 
   /* общий сертификат пары: два портрета, процент совпадения вкусов, общие любимцы — свидетели.
-     Печать — того края, если обе пары оттуда, иначе общая печать Рунтерры */
+     Печать — того региона, если обе пары оттуда, иначе общая печать Рунтерры */
   const heartPath = new Path2D('M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.4Z');
   async function pairCertificate(d, k = 2){
     await fontsReady();
@@ -352,7 +352,7 @@ const Share = (() => {
     const IM = {}, EM = {}; top.forEach((id, i) => IM[id] = ims[i]); keys.forEach((k, i) => EM[k] = ems[i]);
     const rows = Math.ceil(regs.length / 2), rowH = rows > 5 ? 74 : 84;
     const W = 1080, MX = 70, MY = 262, MW = 940, MH = 640, LY = MY + MH + 64, H = LY + rows * rowH + 150;
-    const [cv, cx] = canvas(W, H, k), K = cv.k; bg(cx, W, H);   // K — масштаб; k ниже занят ключами краёв
+    const [cv, cx] = canvas(W, H, k), K = cv.k; bg(cx, W, H);   // K — масштаб; k ниже занят ключами регионов
     cx.strokeStyle = C.gold; cx.lineWidth = 3; cx.strokeRect(36, 36, W - 72, H - 72);
     cx.strokeStyle = C.lo; cx.lineWidth = 1; cx.strokeRect(52, 52, W - 104, H - 104);
     cx.textAlign = 'center';
@@ -384,7 +384,7 @@ const Share = (() => {
     cx.strokeStyle = C.line; cx.lineWidth = 1; cx.strokeRect(MX, MY, MW, MH);
 
     const inMap = (c, t, x) => { const w = c.measureText(t).width / 2 + 10; return Math.min(MX + MW - w, Math.max(MX + w, x)); };
-    /* отметки краёв: размер — по числу чемпионов из топ-20 */
+    /* отметки регионов: размер — по числу чемпионов из топ-20 */
     Object.entries(SPOTS).sort((a, b) => (by[a[0]] || []).length - (by[b[0]] || []).length).forEach(([k, [x0, y0]]) => {
       const x = MX + x0, y = MY + y0, n = (by[k] || []).length, ink = (SEAL[k] || SEAL.rt).ink;
       if (!n){
@@ -406,7 +406,7 @@ const Share = (() => {
       cx.fillStyle = C.hi; cx.font = `21px ${FD}`; cx.fillText(REGIONS[k][0], inMap(cx, REGIONS[k][0], x), y + r + 24);
     });
 
-    /* легенда: края по убыванию, с портретами */
+    /* легенда: региона по убыванию, с портретами */
     const colW = (W - 140 - 40) / 2;
     regs.forEach((k, i) => {
       const col = i < rows ? 0 : 1, row = col ? i - rows : i, x = 70 + col * (colW + 40), y = LY + row * rowH, ids = by[k], ink = (SEAL[k] || SEAL.rt).ink;

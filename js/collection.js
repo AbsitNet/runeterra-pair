@@ -8,7 +8,7 @@ const COLL_REGIONS = Object.keys(REGIONS).filter(k => k !== 'rt');
 /* порядок — как в витрине; ключи не менять: по ним хранится собранное */
 const COLL = [
   /* значки турниров: те же, что на экране итогов */
-  {k:'region',      g:'t', icon:'♥', t:'Сердце края',              h:'Трое из топ-10 родом из одного края. Края копятся: всего их двенадцать', of:() => COLL_REGIONS.length, at:c => (c.regions || []).length},
+  {k:'region',      g:'t', icon:'♥', t:'Сердце региона',              h:'Трое из топ-10 родом из одного региона. Регионы копятся: всего их двенадцать', of:() => COLL_REGIONS.length, at:c => (c.regions || []).length},
   {k:'dark',        g:'t', icon:'☾', t:'Тянет на тёмную сторону',  h:'В топ-10 трое с типажом «Тёмный соблазн»'},
   {k:'knight',      g:'t', icon:'⛨', t:'Под надёжной защитой',     h:'В топ-10 трое с типажом «Благородный защитник»'},
   {k:'magic',       g:'t', icon:'✦', t:'Магия в крови',            h:'В топ-10 пять магов'},
@@ -32,9 +32,9 @@ const COLL = [
   {k:'clean',       g:'t', icon:'★', t:'Без единой осечки',        h:'Пара не проиграла ни одной дуэли'},
   {k:'thorns',      g:'t', icon:'⚘', t:'Через тернии',             h:'Пара проиграла три дуэли или больше — и всё равно победила'},
   {k:'lorefinal',   g:'t', icon:'❧', t:'Сюжет из лора',            h:'В гранд-финале встретились двое, у которых общая история'},
-  {k:'neighbors',   g:'t', icon:'⌂', t:'Земляки',                  h:'В гранд-финале встретились двое из одного края'},
-  {k:'podium',      g:'t', icon:'♜', t:'Свои люди',                h:'Все трое призёров — из одного края'},
-  {k:'world',       g:'t', icon:'✈', t:'Роман без границ',         h:'В топ-10 герои из семи разных краёв'},
+  {k:'neighbors',   g:'t', icon:'⌂', t:'Земляки',                  h:'В гранд-финале встретились двое из одного региона'},
+  {k:'podium',      g:'t', icon:'♜', t:'Свои люди',                h:'Все трое призёров — из одного региона'},
+  {k:'world',       g:'t', icon:'✈', t:'Роман без границ',         h:'В топ-10 герои из семи разных регионов'},
   {k:'fresh',       g:'t', icon:'✺', t:'Свежая кровь',             h:'Пара — один из самых новых чемпионов'},
   /* редкие */
   {k:'same3',    g:'r', icon:'∞', t:'Верность',               h:'Одна и та же пара в трёх основных турнирах подряд'},
@@ -58,12 +58,21 @@ const COLL = [
   {k:'daily7',   g:'r', icon:'☼', t:'Каждый день — свидание', h:'Голосовать в дуэли дня семь дней подряд', of:() => 7, at:() => Math.min(7, collDailyRun())},
   {k:'daily30',  g:'r', icon:'◷', t:'Завсегдатай',            h:'Проголосовать в дуэли дня тридцать раз — не обязательно подряд', of:() => 30, at:() => Math.min(30, collDailyCount())},
   {k:'collector', g:'r', icon:'✪', t:'Коллекционер',          h:'Собрать десять разных значков турниров', of:() => 10, at:c => Math.min(10, COLL.filter(x => x.g === 't' && c.got[x.k]).length)},
+  /* мини-игры */
+  {k:'g-1024',   g:'g', icon:'▦', t:'Почти у цели',            h:'Собрать плитку 1024 в «2048»'},
+  {k:'g-2048',   g:'g', icon:'▣', t:'Две тысячи сорок восемь', h:'Собрать плитку 2048 в «2048» — по топу или по региону'},
+  {k:'g-memo',   g:'g', icon:'❏', t:'Цепкая память',           h:'Пройти «Найди чемпиона» на уровне «Восемь пар» меньше чем за минуту'},
+  {k:'g-memo16', g:'g', icon:'◐', t:'Ни одного лишнего хода',  h:'Пройти «Найди чемпиона» на уровне «Восемь пар» не больше чем за 16 ходов'},
+  {k:'g-dle',    g:'g', icon:'⊙', t:'Сыщик',                   h:'Угадать чемпиона по параметрам с трёх попыток или быстрее'},
+  {k:'g-emoji',  g:'g', icon:'◕', t:'Смайлы не врут',          h:'Угадать чемпиона по эмодзи, пока открыто не больше двух'},
+  {k:'g-daily5', g:'g', icon:'✷', t:'Загадка дня',             h:'Разгадать пять загадок дня в «Угадай чемпиона»', of:() => 5, at:() => Math.min(5, typeof dlDaysSolved === 'function' ? dlDaysSolved() : 0)},
+  {k:'g-all',    g:'g', icon:'✥', t:'Игровой вечер',           h:'Доиграть до конца все три мини-игры'},
   /* легендарные: когда сходится всё сразу */
   {k:'destiny',   g:'l', icon:'☄', t:'Предначертано',          h:'Пара основного турнира — первая у Звёздной свахи, и взаимность с ней 90% или выше'},
   {k:'fairytale', g:'l', icon:'❁', t:'Долго и счастливо',      h:'С одним и тем же героем — идеальное первое свидание и взаимность 90% или выше'},
   {k:'soul',      g:'l', icon:'❣', t:'Одно сердце на двоих',   h:'Пройти «Общий турнир» вдвоём и сразу сойтись хотя бы в 90% дуэлей'},
   {k:'kindred',   g:'l', icon:'❈', t:'Родственные души',       h:'В комнате у вас с партнёром одна и та же пара, а вкусы совпали на 80% или больше'},
-  {k:'legend',    g:'l', icon:'♛', t:'Легенда Рунтерры',       h:'Собрать все значки турниров и все редкие', of:() => COLL.filter(x => x.g !== 'l').length, at:c => COLL.filter(x => x.g !== 'l' && c.got[x.k]).length}
+  {k:'legend',    g:'l', icon:'♛', t:'Легенда Рунтерры',       h:'Собрать все значки турниров и все редкие', of:() => COLL.filter(x => x.g === 't' || x.g === 'r').length, at:c => COLL.filter(x => (x.g === 't' || x.g === 'r') && c.got[x.k]).length}
 ];
 const COLL_BY = Object.fromEntries(COLL.map(x => [x.k, x]));
 
@@ -117,7 +126,7 @@ function collMeta(c){
   /* «Долго и счастливо»: идеальное свидание и взаимность 90%+ — с одним и тем же героем */
   need('fairytale', () => (c.fdp || []).some(id => ((c.mu || {})[id] || 0) >= 90));
   /* последней — «Легенда»: она ждёт все остальные */
-  if (!c.got.legend && COLL.filter(x => x.g !== 'l').every(x => c.got[x.k])) collUnlock(c, 'legend');
+  if (!c.got.legend && COLL.filter(x => x.g === 't' || x.g === 'r').every(x => c.got[x.k])) collUnlock(c, 'legend');
 }
 /* «Предначертано»: пара последнего основного турнира — №1 у свахи, а взаимность с ней хоть раз была 90%+ */
 function collDestiny(c){
@@ -226,7 +235,7 @@ function collFlush(){
   } else {
     const a = COLL_BY[x], leg = a.g === 'l';
     el.classList.toggle('leg', leg);
-    el.innerHTML = `<span class="hex ${leg ? 'leg' : 'rare'}" aria-hidden="true">${a.icon}</span><span><small>${leg ? 'Легендарный значок' : 'Редкий значок'}</small><b>${esc(a.t)}</b></span>`;
+    el.innerHTML = `<span class="hex ${leg ? 'leg' : 'rare'}" aria-hidden="true">${a.icon}</span><span><small>${leg ? 'Легендарный значок' : a.g === 'g' ? 'Значок мини-игры' : 'Редкий значок'}</small><b>${esc(a.t)}</b></span>`;
     Sound.fanfare && Sound.fanfare();
     if (leg) FX.celebrate();
   }
@@ -255,6 +264,7 @@ function renderCollection(){
   $('#clTour').innerHTML = COLL.filter(x => x.g === 't').map(x => collCard(x, c)).join('');
   $('#clRare').innerHTML = COLL.filter(x => x.g === 'r').map(x => collCard(x, c)).join('');
   $('#clLeg').innerHTML = COLL.filter(x => x.g === 'l').map(x => collCard(x, c)).join('');
+  $('#clGames').innerHTML = COLL.filter(x => x.g === 'g').map(x => collCard(x, c)).join('');
   const done = collRuns(c);
   $('#clNote').textContent = done ? `Пройдено турниров: ${done}. Дуэлей всего: ${c.duels || 0}.` : 'Значки появляются после каждого пройденного турнира. Первые — уже в конце твоего.';
 }
@@ -266,5 +276,5 @@ function collRenderCta(){
   $('#collHex').innerHTML = recent.length
     ? recent.map(x => `<span class="hex ${x.g === 'r' ? 'rare' : x.g === 'l' ? 'leg' : ''}" title="${esc(x.t)}">${x.icon}</span>`).join('')
     : '<span class="hex off">?</span><span class="hex off">?</span><span class="hex off">?</span>';
-  $('#collTxt').innerHTML = n ? `Собрано <b>${n}</b> из ${COLL.length}` : `Всего ${COLL.length} ${plural(COLL.length, 'значок', 'значка', 'значков')}: за характер топа, ставки, турниры вдвоём и редкие случаи`;
+  $('#collTxt').innerHTML = n ? `Собрано <b>${n}</b> из ${COLL.length}` : `Всего ${COLL.length} ${plural(COLL.length, 'значок', 'значка', 'значков')}: за характер топа, ставки, турниры вдвоём, мини-игры и редкие случаи`;
 }

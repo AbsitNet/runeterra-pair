@@ -24,6 +24,17 @@ const LINK_MERGE = {
       runs:Math.max(a.runs || 0, b.runs || 0), lines:uni('lines'), sk:uni('sk'), fd:uni('fd'), fdp:uni('fdp'),
       mu:Object.fromEntries([...new Set(Object.keys(a.mu || {}).concat(Object.keys(b.mu || {})))].map(k => [k, Math.max((a.mu || {})[k] || 0, (b.mu || {})[k] || 0)]))});
   },
+  /* мини-игры: рекорды — лучшие с обоих устройств, начатые партии — с более свежего */
+  'rp-games'(a, b){
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return b || a;
+    const o = Object.assign({}, a, b);
+    const most = f => { const r = Object.assign({}, a[f] || {}); for (const k in b[f] || {}) r[k] = Math.max(r[k] || 0, b[f][k] || 0); return r; };
+    o.g2best = most('g2best'); o.done = most('done'); o.g2tile = Math.max(a.g2tile || 0, b.g2tile || 0);
+    o.dlDays = Object.assign({}, a.dlDays, b.dlDays);
+    o.mm = Object.assign({}, a.mm, b.mm);
+    for (const k in a.mm || {}) if (b.mm && b.mm[k]) o.mm[k] = {time:Math.min(a.mm[k].time, b.mm[k].time), moves:Math.min(a.mm[k].moves, b.mm[k].moves)};
+    return o;
+  },
   'rp-daily'(a, b){ return a && b && typeof a === 'object' && typeof b === 'object' ? Object.assign({}, b, a) : b || a; }
 };
 const LINK_QUIET = /^rp-(chat-seen|react-seen|live$|voter$|ctx$)/;   // ради этих не перезагружаем страницу

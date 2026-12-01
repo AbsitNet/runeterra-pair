@@ -68,7 +68,7 @@ function achievements(m, cfg){
   }
   if (m.viaLower) out.push({k:'lower', icon:'↻', t:'Второй шанс', d:'Победитель прошёл через сетку второго шанса'});
   if (!m.st[champ].lost.length) out.push({k:'clean', icon:'★', t:'Без единой осечки', d:'Победитель не проиграл ни одной дуэли'});
-  if (Object.keys(regionCount).length >= 7) out.push({k:'world', icon:'✈', t:'Роман без границ', d:`Топ-10 из ${Object.keys(regionCount).length} разных краёв`});
+  if (Object.keys(regionCount).length >= 7) out.push({k:'world', icon:'✈', t:'Роман без границ', d:`Топ-10 из ${Object.keys(regionCount).length} разных регионов`});
   if (NEWEST.includes(champ)) out.push({k:'fresh', icon:'✺', t:'Свежая кровь', d:'Твоя пара — один из новейших чемпионов'});
   /* остальные типажи */
   if (count(2,'rebel') >= 3) out.push({k:'rebel', icon:'↯', t:'Против правил', d:'Тебе по душе те, кто живёт не по правилам'});
@@ -77,11 +77,11 @@ function achievements(m, cfg){
   if (count(2,'wild') >= 3) out.push({k:'wild', icon:'❂', t:'Зов природы', d:'Тебя тянет к первобытной силе и инстинктам'});
   if (count(2,'mind') >= 2) out.push({k:'brains', icon:'⚛', t:'Ум — это красиво', d:'Для тебя нет ничего притягательнее острого ума'});
   if (Object.keys(CLASSES).every(c => count(1, c))) out.push({k:'allclass', icon:'⚖', t:'Все в сборе', d:'В топ-10 есть все шесть классов'});
-  /* гранд-финал: связанные лором или земляки; через тернии; пьедестал одного края */
+  /* гранд-финал: связанные лором или земляки; через тернии; пьедестал одного региона */
   const ru = m.runner;
   if (ru && EASTER.some(([a, b]) => (a === champ && b === ru) || (a === ru && b === champ)))
     out.push({k:'lorefinal', icon:'❧', t:'Сюжет из лора', d:`В финале сошлись ${BY[champ].name} и ${BY[ru].name} — у них общая история`});
-  /* в мини-турнире по одному краю все и так земляки — там эти два значка не даются */
+  /* в мини-турнире по одному региону все и так земляки — там эти два значка не даются */
   const oneLand = ['ion','nox','dem','pz'].includes(cfg.theme);
   const land = id => P_(id)[0];
   if (!oneLand && ru && land(champ) === land(ru) && land(champ) !== 'rt')

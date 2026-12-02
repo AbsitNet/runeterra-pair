@@ -29,7 +29,7 @@ const DL_COLS = [
   ['Пол', id => dlInfo(id).g], ['Позиции', id => dlInfo(id).pos], ['Виды', id => dlInfo(id).sp], ['Ресурс', id => dlInfo(id).res],
   ['Атака', id => dlInfo(id).rng], ['Регионы', id => dlInfo(id).reg], ['Типаж', id => dlArch(id)]
 ];
-const dlArch = id => [ARCH[P_(id)[2]][0]];
+const dlArch = id => typesOf(id);
 /* совпало целиком, частично или мимо */
 const dlCmp = (a, b) => a.length === b.length && a.every(x => b.includes(x)) ? 'ok' : a.some(x => b.includes(x)) ? 'part' : 'no';
 let DL = null;   // {mode, kind:'day'|'free', target, guesses:[], won, gave}

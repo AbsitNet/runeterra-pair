@@ -610,10 +610,15 @@ function bracketHTML(list, current, F = {face, name}){
 }
 function openModal(html){ $('#modalBody').innerHTML = html; $('#modal').hidden = false; $('#modalClose').focus(); }
 function closeModal(){ $('#modal').hidden = true; }
+/* дополнительные типажи, которые чаще всего встречаются в топ-10 (не меньше двух раз) */
+function tropeTop(order){
+  const n = {}; order.slice(0, 10).forEach(id => tropesOf(id).forEach(k => n[k] = (n[k] || 0) + 1));
+  return Object.entries(n).filter(e => e[1] >= 2).sort((a, b) => b[1] - a[1]).slice(0, 4);
+}
 function openProfile(id){
   const c = BY[id], p = PROFILE[id], place = ui.cur && ui.cur.order ? ui.cur.order.indexOf(id) + 1 : 0;
   openModal(`<div class="prof">${faceHD(id)}<div><p class="eyebrow">${place ? place + '-е место' : ''}</p><h3>${esc(c.name)}</h3><p class="muted">${esc(c.title)}</p>
-    <div class="tags"><span>${esc(REGIONS[p[0]][0])}</span><span>${esc(CLASSES[p[1]][0])}</span><span>${esc(ARCH[p[2]][0])}</span></div>
+    <div class="tags"><span>${esc(REGIONS[p[0]][0])}</span><span>${esc(CLASSES[p[1]][0])}</span><span>${esc(ARCH[p[2]][0])}</span>${tropesOf(id).map(k => `<span class="tr" title="${esc(TROPES[k][1])}">${esc(TROPES[k][0])}</span>`).join('')}</div>
     <p>${esc(p[4])}</p><p class="no">Почему может не сложиться: ${esc(p[5])}</p></div></div>`);
 }
 
@@ -666,6 +671,7 @@ function renderResult(m){
     <div class="facts">
       <div class="fact"><small>Самые яркие примеры в ${V ? 'топе' : 'твоём топе'}</small><b>${pf.archTop.length ? esc(listNames(pf.archTop)) : '—'}</b>${pf.archTop.length ? `<div class="faces">${pf.archTop.map(id => face(id)).join('')}</div>` : ''}</div>
       <div class="fact"><small>Любимый регион</small><b>${esc(REGIONS[pf.region][0])}: ${pf.regionTop.length} в топ-15</b><div class="faces">${pf.regionTop.map(id => face(id)).join('')}</div></div>
+      ${(() => { const top = tropeTop(m.order); return top.length ? `<div class="fact"><small>Чаще всего в ${V ? 'топ-10' : 'твоём топ-10'}</small><div class="tr-chips">${top.map(([k, n]) => `<span title="${esc(TROPES[k][1])}">${esc(TROPES[k][0])} <b>${n}</b></span>`).join('')}</div></div>` : ''; })()}
       <div class="fact"><small>Любимый класс</small><b>${V ? esc(CLASSES[pf.cls][0]) : 'Ты выбираешь ' + esc(CLASSES[pf.cls][1])}</b><div class="faces">${pf.clsTop.map(id => face(id)).join('')}</div></div>
     </div>`;
 

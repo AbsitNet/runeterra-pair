@@ -876,3 +876,62 @@ const quoteOf = id => {
   const [t, by] = Array.isArray(q) ? q : [q, ''];
   return { lines: t.split('\n'), by };
 };
+
+/* Дополнительные типажи — метки поверх основного типажа. У каждого чемпиона их 1–4, вместе с основным выходит 2–5.
+   Основной типаж (ARCH) по-прежнему решает подбор у свахи и вопросы викторины; метки видны в профиле, на итогах
+   турнира и в «Угадай чемпиона». За самые частые метки есть значки турниров. */
+const TROPES = {
+  dash:['Не догонишь', 'Рывки, прыжки и бешеная скорость: попробуй поймай.'],
+  raid:['Рейд-босс', 'Живёт как тварь и убивается всей командой — если раньше не перебьёт её в соло.'],
+  undying:['Проблемы с бессмертием', 'Чума, нежить, вечная жизнь или охота на тех, кто никак не умрёт.'],
+  femme:['Опасная женщина рядом', 'Где-то поблизости подозрительная женщина с огромным уроном — процентным или моральным.'],
+  relic:['Редкая штука', 'Владеет чем-то уникальным: от оружия сомнительного происхождения до гемомантии.'],
+  kin:['Родня подвела', 'Все беды из-за какого-то дурака-родственника, возможно приёмного.'],
+  voices:['Голоса в голове', 'В голове, в оружии или за плечом кто-то постоянно разговаривает.'],
+  mask:['Лицо под маской', 'Маска, шлем или капюшон — настоящее лицо видят немногие.'],
+  revenge:['Месть — блюдо холодное', 'Живёт ради того, чтобы кто-то однажды заплатил.'],
+  divine:['Почти божество', 'Бог, аспект, вознесённый или небожитель.'],
+  artist:['Творческая натура', 'Музыкант, художник, танцор или поэт.'],
+  inventor:['Гений-изобретатель', 'Изобретатель или учёный: всё, что нужно, собирает сам.'],
+  royal:['Голубая кровь', 'Королевская или знатная семья.'],
+  double:['Не тот, кем кажется', 'Двойная жизнь, иллюзии и чужие лица.'],
+  wander:['Вечный странник', 'Нигде не задерживается надолго.'],
+  beast:['Оборотень', 'Наполовину зверь или умеет им становиться.'],
+  outlaw:['Вне закона', 'Преступник, контрабандист или беглец.'],
+  glutton:['Ненасытный', 'Ест, пьёт или поглощает всё подряд.'],
+  gentle:['Большой добряк', 'Огромный — и очень добрый.']
+};
+const CHAMP_TROPES = {
+  Aurora:'dash wander voices', Akali:'dash mask', Ambessa:'royal dash kin', Ahri:'dash beast glutton', Briar:'glutton raid dash',
+  Vi:'kin dash outlaw', Vayne:'revenge dash royal', Gwen:'artist relic undying dash', Jinx:'kin outlaw inventor voices', Diana:'divine dash outlaw',
+  Janna:'divine', Zyra:'glutton', Zeri:'dash relic', Illaoi:'raid relic', Irelia:'dash artist revenge',
+  Kaisa:'dash relic voices', Kalista:'revenge undying kin', Camille:'inventor royal dash', Karma:'voices', Cassiopeia:'royal beast kin',
+  Katarina:'royal kin dash', Quinn:'kin dash', Kayle:'divine kin', Caitlyn:'royal', Qiyana:'royal dash',
+  Leblanc:'double undying dash', Leona:'divine', Lissandra:'undying double royal', Lux:'kin double royal', MissFortune:'revenge outlaw',
+  Morgana:'divine kin', Mel:'royal kin', Nami:'wander', Nidalee:'beast', Neeko:'double wander',
+  Nilah:'wander dash', Orianna:'artist kin relic', Rell:'revenge raid', Renata:'outlaw revenge inventor', Riven:'dash relic wander',
+  Samira:'dash outlaw wander', Sejuani:'raid royal', Senna:'undying relic', Seraphine:'artist voices', Sivir:'royal outlaw relic',
+  Syndra:'revenge outlaw', Sona:'artist kin relic', Soraka:'divine gentle', Taliyah:'wander dash', Fiora:'royal kin dash',
+  Xayah:'revenge outlaw', Shyvana:'beast', Evelynn:'double glutton', Elise:'royal undying beast', Ashe:'royal relic',
+  Yunara:'relic', Yone:'undying mask kin dash', Akshan:'revenge relic outlaw dash', Aatrox:'undying raid divine', Aphelios:'relic voices',
+  Braum:'gentle relic', Varus:'voices revenge relic', Viego:'undying royal', Viktor:'inventor', Vladimir:'relic undying',
+  Gangplank:'outlaw femme', Garen:'kin femme royal', Gragas:'glutton wander', Graves:'outlaw', Darius:'kin raid',
+  Jax:'wander undying', JarvanIV:'royal femme', Jayce:'inventor relic', Jhin:'artist mask outlaw', Draven:'kin',
+  Zaahen:'undying divine', Zed:'mask dash kin', Zilean:'undying', Yorick:'undying', KSante:'raid',
+  Kayn:'voices relic kin dash', Kassadin:'kin mask dash', XinZhao:'dash', LeeSin:'dash', Locke:'undying',
+  Lucian:'femme revenge relic dash', Malzahar:'voices', MasterYi:'dash revenge', Olaf:'raid undying', Pyke:'revenge undying mask',
+  Pantheon:'divine relic', Rhaast:'relic undying', Ryze:'wander relic', Rakan:'femme artist dash', Sylas:'outlaw femme relic revenge',
+  Swain:'voices', Sett:'raid kin femme', Singed:'inventor outlaw', Talon:'kin mask dash', Taric:'divine artist gentle',
+  TwistedFate:'outlaw wander', Tryndamere:'raid undying royal', Udyr:'beast voices', Hwei:'artist voices', Shen:'kin mask',
+  Ezreal:'dash relic wander', Yasuo:'dash kin outlaw wander', Azir:'divine royal', Alistar:'revenge raid', AurelionSol:'divine',
+  Belveth:'glutton royal raid', Brand:'relic voices', Warwick:'beast raid', Volibear:'divine beast raid', KindredWolf:'divine femme',
+  MonkeyKing:'double dash', Hecarim:'undying dash', DrMundo:'raid', Xerath:'divine revenge', Ivern:'gentle',
+  Khazix:'glutton dash', Karthus:'undying artist', Mordekaiser:'undying raid', Naafiri:'relic beast dash', Nasus:'divine kin',
+  Nocturne:'voices', KindredLamb:'divine', Ornn:'divine inventor', Rengar:'revenge dash', Renekton:'kin divine raid',
+  Sion:'undying raid', TahmKench:'glutton double', Twitch:'undying outlaw', Trundle:'raid royal relic', Thresh:'undying',
+  Urgot:'raid revenge', Fiddlesticks:'double voices', Shaco:'double mask', Ekko:'inventor relic dash', Omika:'kin',
+  Chogath:'glutton raid', Velkoz:'inventor', RekSai:'glutton dash', Galio:'gentle', Lillia:'dash gentle'
+};
+/* все типажи чемпиона: основной и дополнительные */
+const typesOf = id => [PROFILE[id][2]].map(k => ARCH[k][0]).concat((CHAMP_TROPES[id] || '').split(' ').filter(Boolean).map(k => TROPES[k][0]));
+const tropesOf = id => (CHAMP_TROPES[id] || '').split(' ').filter(Boolean);

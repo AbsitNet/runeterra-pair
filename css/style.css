@@ -1545,3 +1545,9 @@ button.qz-o:active{transform:scale(.98)}
 }
 .gm-body{grid-template-columns:minmax(0,1fr)}
 .gm-body>*,#dlArea{min-width:0}
+
+/* дополнительные типажи */
+.prof .tags span.tr{border-color:var(--gold-lo);color:var(--gold-hi)}
+.tr-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tr-chips span{padding:4px 10px;border:1px solid var(--gold-lo);background:color-mix(in srgb,var(--gold) 7%,var(--deep));font-size:13px;color:var(--text)}
+.tr-chips b{color:var(--gold-hi);font-weight:600;margin-left:2px}

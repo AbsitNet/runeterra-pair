@@ -278,7 +278,7 @@ function startDate(id, from){
   if (!BY[id]) return;
   fd.id = id; fd.ans = []; fd.open = false; fd.from = from || 'result'; fd.lock = false;
   show('scr-date'); FX.setLevel(0);
-  const im = $('#fdImg'); im.src = img(id); im.alt = name(id);
+  const im = $('#fdImg'); setHD(im, id); im.alt = name(id);
   renderDate();
 }
 function fdLeave(){

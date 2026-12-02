@@ -314,7 +314,7 @@ function svResult(){
   const why = svReasons(m.u, id, best.home), alt = m.list.slice(1, 4), anti = m.list[m.list.length - 1];
   const card = (r, txt) => `<button type="button" class="sv-card" data-id="${r.id}">${face(r.id)}<span><b>${esc(name(r.id))}</b><small>${r.pct}% · ${esc(txt)}</small></span></button>`;
   box.innerHTML = `<div class="winner">
-      <div class="wimg"><img src="${img(id)}" alt="${esc(c.name)}"></div>
+      <div class="wimg">${faceHD(id).replace('alt=""', `alt="${esc(c.name)}"`)}</div>
       <div class="wtext">
         <p class="eyebrow">Звёздная сваха нашла пару</p>
         <h1>${esc(c.name)}</h1>

@@ -2,6 +2,10 @@
 const BY = {};
 CH.forEach(c => BY[c[0]] = {id:c[0], name:c[1], title:c[2], g:c[3], grp:c[4]});
 const img = id => `img/${id}.webp`;
+/* крупные портреты (дуэль, итог, профиль) — в двойном разрешении; если такого нет (нет сети и кэша), берётся обычный */
+const imgHD = id => `img/hd/${id}.webp`;
+const faceHD = (id, cls = '') => `<img class="${cls}" alt="" src="${imgHD(id)}" onerror="this.onerror=null;this.src='${img(id)}'">`;
+function setHD(im, id){ im.onerror = () => { im.onerror = null; im.src = img(id); }; im.src = imgHD(id); }
 const MIN_N = 8;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -147,7 +151,7 @@ function heroPut(k){
   const [a, b, q] = hero.pairs[k];
   [[$('#hcA'), a], [$('#hcB'), b]].forEach(([card, id]) => {
     const imgs = card.querySelectorAll('img'), on = card.querySelector('img.on'), next = on === imgs[0] ? imgs[1] : imgs[0];
-    next.src = img(id); next.classList.add('on'); if (on) on.classList.remove('on');
+    setHD(next, id); next.classList.add('on'); if (on) on.classList.remove('on');
     card.querySelector('b').textContent = BY[id].name;
     card.querySelector('small').textContent = BY[id].title;
   });
@@ -160,7 +164,7 @@ function heroLoop(){
     if (document.hidden || ui.screen !== 'scr-start'){ heroLoop(); return; }
     const k = (hero.k + 1) % hero.pairs.length, [a, b] = hero.pairs[k];
     /* сначала догружаем оба портрета, чтобы смена была без пустых кадров */
-    await Promise.all([a, b].map(id => new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = img(id); })));
+    await Promise.all([a, b].map(id => new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = imgHD(id); })));
     const h = $('.hero'); h.classList.add('swap');
     setTimeout(() => { heroPut(k); h.classList.remove('swap'); heroLoop(); }, 360);
   }, 4600);
@@ -440,7 +444,7 @@ function stageLabel(m){
 }
 function setCard(i, id){
   const c = BY[id], p = PROFILE[id], im = $('#img' + i);
-  im.classList.remove('broken'); im.src = img(id); im.alt = c.name;
+  im.classList.remove('broken'); im.dataset.id = id; im.src = imgHD(id); im.alt = c.name;
   $('#nm' + i).textContent = c.name;
   $('#tt' + i).textContent = c.title;
   $('#ds' + i).textContent = p[3];
@@ -496,7 +500,7 @@ function renderDuel(m, silent){
   preloadNext();
 }
 function preloadNext(){
-  [0,1].forEach(d => { const n = simulate(S.cfg, S.dec.concat(d)); if (n.kind === 'duel'){ new Image().src = img(n.a); new Image().src = img(n.b); } });
+  [0,1].forEach(d => { const n = simulate(S.cfg, S.dec.concat(d)); if (n.kind === 'duel'){ new Image().src = imgHD(n.a); new Image().src = imgHD(n.b); } });
 }
 function preloadAll(ids){ ids.forEach((id, i) => setTimeout(() => { new Image().src = img(id); }, 300 + i * 30)); }
 
@@ -608,7 +612,7 @@ function openModal(html){ $('#modalBody').innerHTML = html; $('#modal').hidden =
 function closeModal(){ $('#modal').hidden = true; }
 function openProfile(id){
   const c = BY[id], p = PROFILE[id], place = ui.cur && ui.cur.order ? ui.cur.order.indexOf(id) + 1 : 0;
-  openModal(`<div class="prof">${face(id)}<div><p class="eyebrow">${place ? place + '-е место' : ''}</p><h3>${esc(c.name)}</h3><p class="muted">${esc(c.title)}</p>
+  openModal(`<div class="prof">${faceHD(id)}<div><p class="eyebrow">${place ? place + '-е место' : ''}</p><h3>${esc(c.name)}</h3><p class="muted">${esc(c.title)}</p>
     <div class="tags"><span>${esc(REGIONS[p[0]][0])}</span><span>${esc(CLASSES[p[1]][0])}</span><span>${esc(ARCH[p[2]][0])}</span></div>
     <p>${esc(p[4])}</p><p class="no">Почему может не сложиться: ${esc(p[5])}</p></div></div>`);
 }
@@ -623,7 +627,7 @@ function renderResult(m){
   $('#wEyebrow').textContent = (V ? (VIEW.name ? `Выбор ${VIEW.name}` : 'Результат по ссылке') : th || sv ? 'Твоя пара' : 'Твоя пара в Рунтерре') + (th ? ` · мини-турнир «${th[1]}»` : sv ? ' · турнир звёздной свахи' : '');
   $('#typajH').textContent = V ? 'Типаж' : 'Твой типаж';
   if (V && VIEW.name) $('#certName').value = VIEW.name;
-  $('#wImg').src = img(w.id); $('#wImg').alt = w.name;
+  setHD($('#wImg'), w.id); $('#wImg').alt = w.name;
   $('#wName').textContent = w.name; $('#wTitle').textContent = w.title;
   $('#wLong').textContent = pr[4];
   const q = quoteOf(m.champ), wq = $('#wQuote');
@@ -756,7 +760,7 @@ function renderMuCta(m){
 function startMutual(id){
   mu.champ = id; mu.ans = [];
   show('scr-mutual'); FX.setLevel(0);
-  const im = $('#muImg'); im.src = img(id); im.alt = name(id);
+  const im = $('#muImg'); setHD(im, id); im.alt = name(id);
   renderMutual();
 }
 function renderMutual(){
@@ -1933,7 +1937,7 @@ function renderSync(){
     FX.setLevel(m.level || 0);
     if (x.i === 0) FX.intro(1, 'Общий турнир', syncTitle(SY.cfg), 'Вдвоём');
     else if (m.stage === 'final') FX.intro(3, 'Гранд-финал', `${name(m.a)} или ${name(m.b)}`, 'Вдвоём');
-    [0, 1].forEach(i => { const n = simulate(SY.cfg, x.dec.concat(i)); if (n.kind === 'duel'){ new Image().src = img(n.a); new Image().src = img(n.b); } });
+    [0, 1].forEach(i => { const n = simulate(SY.cfg, x.dec.concat(i)); if (n.kind === 'duel'){ new Image().src = imgHD(n.a); new Image().src = imgHD(n.b); } });
   }
   ui.sy = {i:x.i, a:m.a, b:m.b};
   const agree = x.log.filter(l => l.how === 'agree').length, on = online.has(pp.slot);
@@ -2012,7 +2016,7 @@ function renderSyncResult(){
   const it = $('#intro'); if (!it.hidden && it.onclick) it.onclick();
   const m = x.m, w = BY[m.champ], pp = x.pp, n = x.log.length;
   const agree = x.log.filter(l => l.how === 'agree').length, re = x.log.filter(l => l.how === 'revote').length, coin = n - agree - re;
-  $('#syHead').innerHTML = `<div class="wimg"><img src="${img(w.id)}" alt="${esc(w.name)}"></div>
+  $('#syHead').innerHTML = `<div class="wimg">${faceHD(w.id).replace('alt=""', `alt="${esc(w.name)}"`)}</div>
     <div class="wtext"><p class="eyebrow">Общий турнир ${esc(syncTitle(SY.cfg))}</p><h1>${esc(w.name)}</h1><p class="ttl">${esc(w.title)}</p>
       <p class="path">Общая пара: ${esc(sess.name)} и ${esc(pp.name)}. ${PROFILE[m.champ] ? esc(PROFILE[m.champ][3]) : ''}</p></div>`;
   $('#syStats').innerHTML = [[Math.round(100 * agree / Math.max(1, n)) + '%', `согласие: совпали с первого раза в ${agree} из ${n} ${duelsOf(n)}`], [re, `${plural(re,'раз','раза','раз')} договорились после переголосовки`], [coin, `${plural(coin,'раз','раза','раз')} решал жребий`]]
@@ -2181,7 +2185,8 @@ function bind(){
     }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && saveT) pushState(true); else if (!document.hidden && sess) fetchRoom(); });
-  document.querySelectorAll('.pick img').forEach(im => im.addEventListener('error', () => im.classList.add('broken')));
+  /* крупный портрет не загрузился — пробуем обычный, а если нет и его, прячем картинку */
+  document.querySelectorAll('.pick img').forEach(im => im.addEventListener('error', () => { if (im.src.includes('/hd/') && im.dataset.id) im.src = img(im.dataset.id); else im.classList.add('broken'); }));
   bindSwipe();
   bindTilt();
   $('#updGo').addEventListener('click', updApply);

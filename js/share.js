@@ -1,7 +1,9 @@
 /* ================= Картинка тир-листа и сертификат ================= */
 const Share = (() => {
+  /* портреты: обычные — для мелких плиток, двойного разрешения — для крупных; если крупного нет, берётся обычный */
   const cache = {};
-  const loadImg = id => cache[id] || (cache[id] = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = img(id); }));
+  const loadOne = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  const loadImg = (id, hd) => cache[(hd ? 'hd:' : '') + id] || (cache[(hd ? 'hd:' : '') + id] = hd ? loadOne(imgHD(id)).then(im => im || loadImg(id)) : loadOne(img(id)));
   /* холст в k раз крупнее макета (k = 2 для сохранения, 1 для превью): на телефоне и при увеличении картинка остаётся чёткой.
      Площадь ограничена, чтобы не упереться в предел холста в Safari (около 16,7 млн точек) */
   function canvas(W, H, k = 2){
@@ -173,7 +175,7 @@ const Share = (() => {
 
   async function certificate(m, person, k = 2){
     await fontsReady();
-    const W = 1080, H = 1350, champ = BY[m.champ], im = await loadImg(m.champ);
+    const W = 1080, H = 1350, champ = BY[m.champ], im = await loadImg(m.champ, true);
     const [cv, cx] = canvas(W, H, k); k = cv.k; bg(cx, W, H);
     /* рамка */
     cx.strokeStyle = C.gold; cx.lineWidth = 3; cx.strokeRect(36, 36, W - 72, H - 72);
@@ -237,7 +239,7 @@ const Share = (() => {
   const heartPath = new Path2D('M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.4Z');
   async function pairCertificate(d, k = 2){
     await fontsReady();
-    const W = 1080, H = 1350, [ia, ib] = await Promise.all([loadImg(d.a.champ), loadImg(d.b.champ)]);
+    const W = 1080, H = 1350, [ia, ib] = await Promise.all([loadImg(d.a.champ, true), loadImg(d.b.champ, true)]);
     const [cv, cx] = canvas(W, H, k); k = cv.k; bg(cx, W, H);
     cx.strokeStyle = C.gold; cx.lineWidth = 3; cx.strokeRect(36, 36, W - 72, H - 72);
     cx.strokeStyle = C.lo; cx.lineWidth = 1; cx.strokeRect(52, 52, W - 104, H - 104);

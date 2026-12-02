@@ -1534,3 +1534,14 @@ button.qz-o:active{transform:scale(.98)}
   .dl-row>span{font-size:10px;padding:3px 1px}
   .dl-who img{width:32px;height:38px}
 }
+/* «Угадай чемпиона»: восемь параметров, как в LoLdle; на узком экране таблица прокручивается вбок */
+.dl-tab{overflow-x:auto;max-width:1000px;padding-bottom:4px}
+.dl-row{grid-template-columns:76px repeat(8,minmax(84px,1fr));min-width:760px}
+.dl-row .part,.dl-legend i.part{background:color-mix(in srgb,var(--tS) 62%,var(--deep));color:var(--night)}
+@media (max-width:620px){
+  .dl-row{grid-template-columns:48px repeat(8,minmax(70px,1fr));min-width:620px}
+  .dl-row>span{font-size:10.5px;padding:3px 2px}
+  .dl-who small{display:none}
+}
+.gm-body{grid-template-columns:minmax(0,1fr)}
+.gm-body>*,#dlArea{min-width:0}

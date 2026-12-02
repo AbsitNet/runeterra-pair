@@ -1,18 +1,37 @@
 /* Пара из Рунтерры: «Угадай чемпиона» — как в LoLdle.
-   По параметрам: вводишь любого чемпиона, и сайт показывает, что у него совпало с загаданным —
-   пол, регион, класс, типаж, облик, год выхода (стрелка подсказывает, раньше или позже).
+   По параметрам, как в LoLdle: вводишь любого чемпиона, и сайт показывает, что у него совпало с загаданным —
+   пол, позиции, виды, ресурс, атака, регионы, типаж и год выхода. Зелёный — совпало целиком,
+   жёлтый — частично (например, одна позиция из двух), красный — мимо; стрелка у года подсказывает, раньше или позже.
    По эмодзи: сначала открыт один смайл, с каждой ошибкой — ещё один, всего пять.
    Загадка дня одна на всех и считается из даты прямо в браузере, поэтому работает и без интернета. */
 
-const DL_POOL = CH.map(c => c[0]).filter(id => CHAMP_YEAR[id] && CHAMP_EMOJI[id]);   // Омика — не чемпион, её нет
+const DL_POOL = CH.map(c => c[0]).filter(id => CHAMP_LOL[id] && CHAMP_EMOJI[id]);   // Омика — не чемпион, её нет
 const DL_MODES = {cls:'По параметрам', emo:'По эмодзи'};
+const DL_RU = {
+  g:{m:'Мужской', f:'Женский', o:'Другое'},
+  pos:{Top:'Верхняя', Jungle:'Лес', Middle:'Средняя', Bottom:'Нижняя', Support:'Поддержка'},
+  sp:{Human:'Человек', Vastayan:'Вастайя', Magicborn:'Маг от рождения', Spiritualist:'Спиритуалист', 'Magically Altered':'Изменён магией',
+    'Chemically Altered':'Изменён химией', Aspect:'Аспект', Spirit:'Дух', God:'Бог', 'God-Warrior':'Бог-воин', Darkin:'Даркин', Golem:'Голем',
+    'Void-Being':'Существо Бездны', Undead:'Нежить', Revenant:'Ревенант', Cyborg:'Киборг', Iceborn:'Ледорождённый', Celestial:'Небожитель',
+    Dragon:'Дракон', Demon:'Демон', Minotaur:'Минотавр', Troll:'Тролль', Rat:'Крыса', Unknown:'Неизвестно'},
+  res:{Mana:'Мана', Energy:'Энергия', Manaless:'Без ресурса', Health:'Здоровье', 'Health costs':'Затраты здоровья', Fury:'Ярость', Rage:'Гнев',
+    Bloodthirst:'Жажда крови', Grit:'Стойкость', Flow:'Поток', Shield:'Щит', Ferocity:'Свирепость'},
+  rng:{Melee:'Ближняя', Ranged:'Дальняя'},
+  reg:{Ionia:'Иония', Noxus:'Ноксус', Demacia:'Демасия', Freljord:'Фрельйорд', Piltover:'Пилтовер', Zaun:'Заун', Bilgewater:'Билджвотер',
+    Shurima:'Шурима', Targon:'Таргон', Ixtal:'Иштал', 'Shadow Isles':'Сумрачные острова', Void:'Бездна', Runeterra:'Рунтерра', Camavor:'Камавор', Icathia:'Икатия'}
+};
+/* параметры чемпиона: у каждого — список значений (позиций, видов и регионов бывает несколько) */
+const dlInfo = id => {
+  const [g, pos, sp, res, rng, reg, y] = CHAMP_LOL[id].split('|'), tr = (d, v) => v.split(',').map(x => DL_RU[d][x] || x);
+  return {g:tr('g', g), pos:tr('pos', pos), sp:tr('sp', sp), res:tr('res', res), rng:tr('rng', rng), reg:tr('reg', reg), y:+y};
+};
 const DL_COLS = [
-  ['Пол', id => ({m:'Мужской', f:'Женский'})[BY[id].g] || 'Другое'],
-  ['Регион', id => REGIONS[P_(id)[0]][0]],
-  ['Класс', id => CLASSES[P_(id)[1]][0]],
-  ['Типаж', id => ARCH[P_(id)[2]][0]],
-  ['Облик', id => BY[id].grp === 'extra' ? 'Нелюдь' : 'Человек']
+  ['Пол', id => dlInfo(id).g], ['Позиции', id => dlInfo(id).pos], ['Виды', id => dlInfo(id).sp], ['Ресурс', id => dlInfo(id).res],
+  ['Атака', id => dlInfo(id).rng], ['Регионы', id => dlInfo(id).reg], ['Типаж', id => dlArch(id)]
 ];
+const dlArch = id => [ARCH[P_(id)[2]][0]];
+/* совпало целиком, частично или мимо */
+const dlCmp = (a, b) => a.length === b.length && a.every(x => b.includes(x)) ? 'ok' : a.some(x => b.includes(x)) ? 'part' : 'no';
 let DL = null;   // {mode, kind:'day'|'free', target, guesses:[], won, gave}
 
 const dlEmoji = id => CHAMP_EMOJI[id].split(' ');
@@ -31,7 +50,7 @@ function dlOpen(){
   body.innerHTML = `
     <div class="gm-bar dl-bar">
       <div class="seg dl-seg" role="radiogroup" aria-label="Режим">
-        <label><input type="radio" name="dlMode" value="cls"${s.mode === 'cls' ? ' checked' : ''}><span><b>По параметрам</b><small>регион, класс, год…</small></span></label>
+        <label><input type="radio" name="dlMode" value="cls"${s.mode === 'cls' ? ' checked' : ''}><span><b>По параметрам</b><small>позиции, регионы, год…</small></span></label>
         <label><input type="radio" name="dlMode" value="emo"${s.mode === 'emo' ? ' checked' : ''}><span><b>По эмодзи</b><small>открываются по одному</small></span></label>
       </div>
       <div class="seg dl-seg" role="radiogroup" aria-label="Какая загадка">
@@ -89,7 +108,7 @@ function dlRender(){
     </div>
     <div class="dl-win" id="dlWin" hidden></div>
     ${DL.mode === 'cls' ? `<div class="dl-tab" id="dlTab"></div>` : `<div class="dl-list" id="dlList"></div>`}
-    ${DL.mode === 'cls' ? `<p class="dl-legend muted"><i class="ok"></i> совпало <i class="no"></i> мимо · ↑ загаданный вышел позже, ↓ — раньше</p>` : ''}`;
+    ${DL.mode === 'cls' ? `<p class="dl-legend muted"><i class="ok"></i> совпало <i class="part"></i> частично <i class="no"></i> мимо · ↑ загаданный вышел позже, ↓ — раньше</p>` : ''}`;
   if (!done){
     const inp = $('#dlInput');
     inp.addEventListener('input', dlSuggest);
@@ -110,7 +129,7 @@ function dlEmoRender(){
 function dlRows(){
   const tab = $('#dlTab'), list = $('#dlList');
   if (tab){
-    const head = `<div class="dl-row dl-head"><span>Чемпион</span>${DL_COLS.map(c => `<span>${c[0]}</span>`).join('')}<span>Год</span></div>`;
+    const head = `<div class="dl-row dl-head"><span>Чемпион</span>${DL_COLS.map(c => `<span>${c[0]}</span>`).join('')}<span>Год выхода</span></div>`;
     tab.innerHTML = DL.guesses.length ? head + DL.guesses.slice().reverse().map((id, i) => dlRow(id, i === 0 && !dlRows.quiet)).join('') : '';
   }
   if (list){
@@ -119,8 +138,8 @@ function dlRows(){
   dlRows.quiet = false;
 }
 function dlRow(id, fresh){
-  const t = DL.target, cells = DL_COLS.map(([, f]) => { const v = f(id); return `<span class="${v === f(t) ? 'ok' : 'no'}">${esc(v)}</span>`; });
-  const y = CHAMP_YEAR[id], ty = CHAMP_YEAR[t];
+  const t = DL.target, cells = DL_COLS.map(([, f]) => { const v = f(id); return `<span class="${dlCmp(v, f(t))}">${esc(v.join(', '))}</span>`; });
+  const y = dlInfo(id).y, ty = dlInfo(t).y;
   cells.push(`<span class="${y === ty ? 'ok' : 'no'}">${y}${y === ty ? '' : ty > y ? ' ↑' : ' ↓'}</span>`);
   return `<div class="dl-row${fresh ? ' fresh' : ''}${id === t ? ' hit' : ''}"><span class="dl-who"><img src="${img(id)}" alt=""><small>${esc(BY[id].name)}</small></span>${cells.join('')}</div>`;
 }
